@@ -1,6 +1,6 @@
 # Sustainable Marketplace
 
-A full-stack e-commerce platform with integrated **carbon footprint tracking**, enabling eco-conscious shopping. Built with **Flask** and **MySQL**, featuring dual dashboards for customers and vendors, complete order lifecycle management, and sustainability analytics.
+A full-stack e-commerce platform with built-in carbon footprint tracking so buyers can actually see the environmental cost of what they are purchasing. Built with Flask and MySQL, it has separate dashboards for customers and vendors, a full order lifecycle, and sustainability analytics.
 
 ![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=flat&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-2.x-000000?style=flat&logo=flask)
@@ -13,34 +13,34 @@ A full-stack e-commerce platform with integrated **carbon footprint tracking**, 
 ## Features
 
 ### Customer Side
-- **Product Browsing** — Search and filter products by name or category
-- **Carbon Footprint Comparison** — View manufacturing, packing, and shipping emissions per product
-- **Shopping Cart** — Add/remove items with real-time subtotal and carbon impact
-- **Checkout & Payment** — Complete order flow with payment method selection
-- **Order History** — Track past orders, delivery status, and cumulative carbon footprint
+*   **Product Browsing:** Search and filter products by name or category
+*   **Carbon Footprint Comparison:** See manufacturing, packing, and shipping emissions per product
+*   **Shopping Cart:** Add and remove items with real-time subtotal and carbon impact
+*   **Checkout & Payment:** Full order flow with payment method selection
+*   **Order History:** Track past orders, delivery status, and cumulative carbon footprint
 
 ### Vendor Side
-- **Product Management** — Add, edit, and delete products with pricing and emission data
-- **Order Tracking** — View and manage incoming orders
-- **Sustainability Analytics** — Dashboard showing total sales, carbon emissions breakdown, and environmental impact metrics
-- **Carbon Ranking** — Vendor sustainability scoring and ranking
+*   **Product Management:** Add, edit, and delete products with pricing and emission data
+*   **Order Tracking:** View and manage incoming orders
+*   **Sustainability Analytics:** Dashboard showing total sales, carbon emissions breakdown, and environmental impact metrics
+*   **Carbon Ranking:** Vendor sustainability scoring and ranking
 
 ### Sustainability
-- **Per-Product Carbon Tracking** — Manufacturing + Packing + Shipping emissions
-- **Order-Level Aggregation** — Total carbon footprint per transaction
-- **Vendor Analytics** — Emissions breakdown by product to identify improvement areas
+*   **Per-Product Carbon Tracking:** Manufacturing + Packing + Shipping emissions
+*   **Order-Level Aggregation:** Total carbon footprint per transaction
+*   **Vendor Analytics:** Emissions breakdown by product to find improvement areas
 
-## Architecture
+## Project Structure
 
 ```
 sustainable_marketplace/
 ├── app.py                          # Flask backend (routes, DB queries, session mgmt)
 ├── templates/
-│   ├── base.html                   # Base template with navigation and styling
+│   ├── base.html                   # Base template with nav and styles
 │   ├── home.html                   # Landing page
 │   ├── login.html                  # Role-based login (customer / vendor)
 │   ├── customer_dashboard.html     # Product listing with search
-│   ├── cart.html                   # Shopping cart view
+│   ├── cart.html                   # Cart view
 │   ├── checkout.html               # Payment and order summary
 │   ├── order_confirmation.html     # Post-checkout confirmation
 │   ├── order_history.html          # Customer order history
@@ -113,14 +113,14 @@ sustainable_marketplace/
 
 ## Getting Started
 
-### Prerequisites
-- Python 3.9+
-- MySQL 8.0+
+### What You Need
+*   Python 3.9+
+*   MySQL 8.0+
 
-### Installation
+### Setup
 
 ```bash
-# Clone the repository
+# Clone the repo
 git clone https://github.com/amayIIp/sustainable-marketplace.git
 cd sustainable-marketplace
 
@@ -139,19 +139,15 @@ mysql -u root -p < schema.sql
 python app.py
 ```
 
-Open `http://localhost:5000` to access the marketplace.
+Go to `http://localhost:5000` to access the marketplace.
 
-### Default Credentials
+### Default Logins
 | Role | Username | Password |
 |---|---|---|
 | Customer | `customer1` | `pass123` |
 | Vendor | `vendor1` | `pass123` |
 
-> **Note:** Update `app.py` with your MySQL credentials before running.
-
-## Screenshots
-
-> Screenshots can be added here after deployment.
+> **Note:** Update `app.py` with your own MySQL credentials before running.
 
 ## License
 
