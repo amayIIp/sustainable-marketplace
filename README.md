@@ -1,4 +1,4 @@
-# 🌿 Sustainable Marketplace
+# Sustainable Marketplace
 
 A full-stack e-commerce platform with integrated **carbon footprint tracking**, enabling eco-conscious shopping. Built with **Flask** and **MySQL**, featuring dual dashboards for customers and vendors, complete order lifecycle management, and sustainability analytics.
 
@@ -10,27 +10,27 @@ A full-stack e-commerce platform with integrated **carbon footprint tracking**, 
 
 ---
 
-## ✨ Features
+## Features
 
-### 🛒 Customer Side
+### Customer Side
 - **Product Browsing** — Search and filter products by name or category
 - **Carbon Footprint Comparison** — View manufacturing, packing, and shipping emissions per product
 - **Shopping Cart** — Add/remove items with real-time subtotal and carbon impact
 - **Checkout & Payment** — Complete order flow with payment method selection
 - **Order History** — Track past orders, delivery status, and cumulative carbon footprint
 
-### 🏪 Vendor Side
+### Vendor Side
 - **Product Management** — Add, edit, and delete products with pricing and emission data
 - **Order Tracking** — View and manage incoming orders
 - **Sustainability Analytics** — Dashboard showing total sales, carbon emissions breakdown, and environmental impact metrics
 - **Carbon Ranking** — Vendor sustainability scoring and ranking
 
-### 🌍 Sustainability
+### Sustainability
 - **Per-Product Carbon Tracking** — Manufacturing + Packing + Shipping emissions
 - **Order-Level Aggregation** — Total carbon footprint per transaction
 - **Vendor Analytics** — Emissions breakdown by product to identify improvement areas
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 sustainable_marketplace/
@@ -59,7 +59,7 @@ sustainable_marketplace/
 └── requirements.txt                # Python dependencies
 ```
 
-## 🗄️ Database Schema
+## Database Schema
 
 ```
 ┌──────────┐     ┌───────────────┐     ┌──────────┐
@@ -101,7 +101,7 @@ sustainable_marketplace/
                  └───────────────┘
 ```
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -111,7 +111,7 @@ sustainable_marketplace/
 | Templating | Jinja2 |
 | Sessions | Flask sessions (server-side) |
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Python 3.9+
@@ -149,10 +149,10 @@ Open `http://localhost:5000` to access the marketplace.
 
 > **Note:** Update `app.py` with your MySQL credentials before running.
 
-## 📸 Screenshots
+## Screenshots
 
 > Screenshots can be added here after deployment.
 
-## 📄 License
+## License
 
 This project is for educational and demonstration purposes.
