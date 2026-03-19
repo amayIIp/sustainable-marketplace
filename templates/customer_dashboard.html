@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard - Sustainable Marketplace{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-5">Welcome, {{ username }}!</h1>
+        <p class="lead">Discover eco-friendly products with low carbon footprints.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" id="search-input" placeholder="Search products...">
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="category-filter">
+            <button class="btn btn-outline-primary active" data-category="all">All</button>
+            <button class="btn btn-outline-primary" data-category="Electronics">Electronics</button>
+            <button class="btn btn-outline-primary" data-category="Clothing">Clothing</button>
+            <button class="btn btn-outline-primary" data-category="Home">Home</button>
+            <button class="btn btn-outline-primary" data-category="Food">Food</button>
+        </div>
+    </div>
+</div>
+
+<div class="product-grid" id="product-grid">
+    {% for product in products %}
+    <div class="card product-card animate__animated animate__fadeIn" data-category="{{ product.Category }}">
+        <div class="card-body">
+            <h5 class="card-title">{{ product.ProductName }}</h5>
+            <p class="card-text text-muted">{{ product.Category }}</p>
+            <div class="carbon-footprint">
+                <i class="fas fa-leaf me-1"></i> {{ product.TotalCarbonFootprint|default(0)|round(2) }} kg CO₂
+            </div>
+            <h4 class="mt-3">${{ product.Price|round(2) }}</h4>
+        </div>
+        <div class="card-footer bg-transparent">
+            <div class="product-actions">
+                <button class="btn btn-outline-primary btn-sm view-details" data-product-id="{{ product.ProductID }}">
+                    <i class="fas fa-info-circle me-1"></i> Details
+                </button>
+                <button class="btn btn-outline-success btn-sm compare-product" data-product-id="{{ product.ProductID }}">
+                    <i class="fas fa-balance-scale me-1"></i> Compare
+                </button>
+                <button class="btn btn-primary btn-sm add-to-cart" data-vendor-product-id="{{ product.VendorProductID }}">
+                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="notification" class="position-fixed top-0 end-0 p-3" style="z-index: 1050; display: none;">
+    <div class="toast animate__animated animate__fadeInRight" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-success text-white">
+            <strong class="me-auto"><i class="fas fa-check-circle me-2"></i>Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="notification-message">
+            Product added to cart successfully!
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Filter products by category
+    document.querySelectorAll('.category-filter .btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            document.querySelectorAll('.category-filter .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            const category = this.getAttribute('data-category');
+            
+            // Show/hide products based on category
+            document.querySelectorAll('.product-card').forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'block';
+                    card.classList.add('animate__fadeIn');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Search functionality
+    document.getElementById('search-input').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        document.querySelectorAll('.product-card').forEach(card => {
+            const productName = card.querySelector('.card-title').textContent.toLowerCase();
+            const productCategory = card.querySelector('.card-text').textContent.toLowerCase();
+            
+            if (productName.includes(searchTerm) || productCategory.includes(searchTerm)) {
+                card.style.display = 'block';
+                card.classList.add('animate__fadeIn');
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+    
+    // View product details
+    document.querySelectorAll('.view-details').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            
+            fetch(`/product_details/${productId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const product = data.product_info[0];
+                        
+                        let content = `
+                            <div class="product-details-drawer">
+                                <img src="https://via.placeholder.com/400x200?text=${encodeURIComponent(product.ProductName)}" alt="${product.ProductName}">
+                                <h2>${product.ProductName}</h2>
+                                <p class="price">$${product.Price}</p>
+                                <p class="vendor">Vendor: ${product.VendorName}</p>
+                                
+                                <div class="carbon-footprint-details">
+                                    <h4>Carbon Footprint Details</h4>
+                                    <div class="carbon-footprint-item">
+                                        <span>Manufacturing:</span>
+                                        <span>${product.ManufacturingEmissions || 0} kg CO₂</span>
+                                    </div>
+                                    <div class="carbon-footprint-item">
+                                        <span>Packing:</span>
+                                        <span>${product.PackingEmissions || 0} kg CO₂</span>
+                                    </div>
+                                    <div class="carbon-footprint-item">
+                                        <span>Shipping:</span>
+                                        <span>${product.ShippingEmissions || 0} kg CO₂</span>
+                                    </div>
+                                    <div class="carbon-footprint-total">
+                                        <span>Total:</span>
+                                        <span>${product.TotalCarbonFootprint || 0} kg CO₂</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="actions">
+                                    <button class="btn btn-primary add-to-cart-drawer" data-vendor-product-id="${product.VendorProductID}">
+                                        <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                    </button>
+                                    <button class="btn btn-outline-success compare-product-drawer" data-product-id="${productId}">
+                                        <i class="fas fa-balance-scale me-1"></i> Compare
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        
+                        document.getElementById('product-details-content').innerHTML = content;
+                        openDrawer('product-details-drawer');
+                        
+                        // Add event listeners for the new buttons
+                        document.querySelector('.add-to-cart-drawer').addEventListener('click', function() {
+                            addToCart(this.getAttribute('data-vendor-product-id'));
+                        });
+                        
+                        document.querySelector('.compare-product-drawer').addEventListener('click', function() {
+                            compareProduct(this.getAttribute('data-product-id'));
+                        });
+                    } else {
+                        showNotification(data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showNotification('Error loading product details', 'danger');
+                });
+        });
+    });
+    
+    // Compare products
+    document.querySelectorAll('.compare-product').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            compareProduct(productId);
+        });
+    });
+    
+    function compareProduct(productId) {
+        fetch(`/compare_product/${productId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const productInfo = data.product_info;
+                    const vendorInfo = data.vendor_info;
+                    
+                    let content = `
+                        <div class="compare-drawer">
+                            <h2>${productInfo.ProductName} - ${productInfo.Category}</h2>
+                            
+                            <table class="compare-table">
+                                <thead>
+                                    <tr>
+                                        <th>Vendor</th>
+                                        <th>Price</th>
+                                        <th>Manufacturing</th>
+                                        <th>Packing</th>
+                                        <th>Shipping</th>
+                                        <th>Total Footprint</th>
+                                        <th>Stock</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    vendorInfo.forEach(vendor => {
+                        content += `
+                            <tr>
+                                <td>${vendor.VendorName}</td>
+                                <td>$${vendor.Price}</td>
+                                <td>${vendor.ManufacturingEmissions || 0} kg CO₂</td>
+                                <td>${vendor.PackingEmissions || 0} kg CO₂</td>
+                                <td>${vendor.ShippingEmissions || 0} kg CO₂</td>
+                                <td>${vendor.TotalCarbonFootprint || 0} kg CO₂</td>
+                                <td>${vendor.ProductQuantity}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary add-to-cart-compare" data-vendor-product-id="${vendor.VendorProductID}">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </td>
+        </tr>
+                        `;
+                    });
+                    
+                    content += `
+                                </tbody>
+    </table>
+                            
+                            <div class="actions">
+                                <button class="btn btn-outline-primary" id="close-compare-btn">
+                                    <i class="fas fa-times me-1"></i> Close
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('compare-content').innerHTML = content;
+                    openDrawer('compare-drawer');
+                    
+                    // Add event listeners for the new buttons
+                    document.querySelectorAll('.add-to-cart-compare').forEach(button => {
+                        button.addEventListener('click', function() {
+                            addToCart(this.getAttribute('data-vendor-product-id'));
+                        });
+                    });
+                    
+                    document.getElementById('close-compare-btn').addEventListener('click', function() {
+                        closeDrawer('compare-drawer');
+                    });
+                } else {
+                    showNotification(data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showNotification('Error loading comparison data', 'danger');
+            });
+    }
+    
+    // Add to cart functionality
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const vendorProductId = this.getAttribute('data-vendor-product-id');
+            addToCart(vendorProductId);
+        });
+    });
+    
+    function addToCart(vendorProductId) {
+        const formData = new FormData();
+        formData.append('vendor_product_id', vendorProductId);
+        
+        fetch('/add_to_cart', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                document.getElementById('cart-count').textContent = data.cart_count;
+            } else {
+                showNotification(data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            showNotification('Error adding product to cart', 'danger');
+        });
+    }
+    
+    // Show notification
+    function showNotification(message, type = 'success') {
+        const toast = document.getElementById('notification');
+        const toastMessage = document.getElementById('notification-message');
+        
+        toastMessage.textContent = message;
+        
+        const toastElement = toast.querySelector('.toast');
+        const toastHeader = toastElement.querySelector('.toast-header');
+        
+        // Set header class based on type
+        toastHeader.className = 'toast-header';
+        if (type === 'success') {
+            toastHeader.classList.add('bg-success', 'text-white');
+        } else if (type === 'danger') {
+            toastHeader.classList.add('bg-danger', 'text-white');
+        } else if (type === 'warning') {
+            toastHeader.classList.add('bg-warning', 'text-dark');
+        } else {
+            toastHeader.classList.add('bg-info', 'text-white');
+        }
+        
+        // Show toast
+        toast.style.display = 'block';
+        const bsToast = new bootstrap.Toast(toastElement, { autohide: true, delay: 3000 });
+        bsToast.show();
+        
+        // Hide toast after it's hidden
+        toastElement.addEventListener('hidden.bs.toast', function() {
+            toast.style.display = 'none';
+        });
+    }
+</script>
+{% endblock %}

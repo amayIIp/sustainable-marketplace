@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Orders{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vendor_dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate__animated animate__fadeIn">
+    <div class="dashboard-header">
+        <h1>Order Management</h1>
+        <p>Track and manage your orders efficiently</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <div class="stat-value">{{ orders|length }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-arrow-up"></i>
+                <span>15% increase</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Pending Orders</h3>
+            <div class="stat-value">{{ orders|selectattr('DeliveryStatus', 'equalto', 'Pending')|list|length }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-clock"></i>
+                <span>Needs attention</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Average Order Value</h3>
+            <div class="stat-value">${{ "%.2f"|format(orders|sum(attribute='SubtotalCost') / orders|length if orders else 0) }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-chart-line"></i>
+                <span>8% increase</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Completed Orders</h3>
+            <div class="stat-value">{{ orders|selectattr('DeliveryStatus', 'equalto', 'Delivered')|list|length }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-check-circle"></i>
+                <span>On track</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-header">
+            <div class="chart-title">Order Trends</div>
+            <div class="chart-filters">
+                <button class="chart-filter active" data-period="weekly">Weekly</button>
+                <button class="chart-filter" data-period="monthly">Monthly</button>
+                <button class="chart-filter" data-period="yearly">Yearly</button>
+            </div>
+        </div>
+        <canvas id="ordersChart" height="200"></canvas>
+    </div>
+
+    <div class="products-section">
+        <div class="section-header">
+            <h2>Recent Orders</h2>
+            <div class="search-box">
+                <input type="text" placeholder="Search by order ID, product name..." id="orderSearch">
+            </div>
+        </div>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total Cost</th>
+                    <th>Order Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.OrderID }}</td>
+                    <td>{{ order.ProductName }}</td>
+                    <td>{{ order.Quantity }}</td>
+                    <td>${{ "%.2f"|format(order.SubtotalCost) }}</td>
+                    <td>{{ order.OrderDate.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <span class="status-badge {% if order.DeliveryStatus == 'Delivered' %}status-active{% elif order.DeliveryStatus == 'Pending' %}status-warning{% else %}status-inactive{% endif %}">
+                            {{ order.DeliveryStatus }}
+                        </span>
+                    </td>
+                    <td>
+                        <button onclick="updateStatus({{ order.OrderID }})" class="btn-warning">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Initialize orders chart
+const ctx = document.getElementById('ordersChart').getContext('2d');
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+        datasets: [{
+            label: 'Orders',
+            data: [12, 19, 15, 25, 22, 30],
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.1)'
+                },
+                ticks: {
+                    color: '#64748b'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    color: '#64748b'
+                }
+            }
+        }
+    }
+});
+
+// Search functionality
+document.getElementById('orderSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.products-table tbody tr');
+    
+    rows.forEach(row => {
+        const orderText = Array.from(row.querySelectorAll('td'))
+            .map(cell => cell.textContent.toLowerCase())
+            .join(' ');
+        row.style.display = orderText.includes(searchTerm) ? '' : 'none';
+    });
+});
+
+// Chart filter functionality
+document.querySelectorAll('.chart-filter').forEach(filter => {
+    filter.addEventListener('click', function() {
+        document.querySelectorAll('.chart-filter').forEach(f => f.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Update chart data based on selected period
+        const period = this.dataset.period;
+        let labels, data;
+        
+        switch(period) {
+            case 'weekly':
+                labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'];
+                data = [12, 19, 15, 25, 22, 30];
+                break;
+            case 'monthly':
+                labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+                data = [45, 52, 49, 60, 55, 65];
+                break;
+            case 'yearly':
+                labels = ['2019', '2020', '2021', '2022', '2023'];
+                data = [320, 350, 380, 420, 450];
+                break;
+        }
+        
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = data;
+        chart.update();
+    });
+});
+
+function updateStatus(orderId) {
+    const newStatus = prompt('Enter new status (Pending/Processing/Delivered):');
+    if (newStatus) {
+        // Add your status update logic here
+        alert('Status updated successfully!');
+    }
+}
+</script>
+{% endblock %}

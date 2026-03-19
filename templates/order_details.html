@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}Order Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #2c3e50;
+        --accent-color: #95a5a6;
+        --background-color: #f8f9fa;
+        --card-background: #ffffff;
+        --text-color: #2c3e50;
+        --border-color: #ecf0f1;
+        --success-color: #27ae60;
+        --info-color: #3498db;
+        --warning-color: #f39c12;
+    }
+
+    body {
+        background-color: var(--background-color);
+        color: var(--text-color);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .order-details-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .page-header p {
+        color: var(--accent-color);
+        font-size: 1rem;
+    }
+
+    .order-header {
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .order-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .order-id {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .order-date {
+        color: var(--accent-color);
+        font-size: 0.9rem;
+    }
+
+    .order-status {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .status-pending {
+        background-color: #fff8e1;
+        color: #f39c12;
+    }
+
+    .status-delivered {
+        background-color: #e8f5e9;
+        color: #27ae60;
+    }
+
+    .status-shipping {
+        background-color: #e3f2fd;
+        color: #3498db;
+    }
+
+    .order-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        background-color: #fafafa;
+        padding: 1.5rem;
+        border-radius: 8px;
+    }
+
+    .summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .summary-label {
+        font-size: 0.875rem;
+        color: var(--accent-color);
+        font-weight: 400;
+    }
+
+    .summary-value {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+
+    .carbon-footprint {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background-color: #e8f5e9;
+        color: #27ae60;
+        border-radius: 20px;
+        font-size: 0.875rem;
+    }
+
+    .carbon-footprint i {
+        color: #27ae60;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .order-item {
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .order-item-content {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 2rem;
+    }
+
+    .item-image-container {
+        position: relative;
+        padding-top: 133.33%;
+        background-color: #f8f9fa;
+    }
+
+    .item-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .item-details {
+        padding: 2rem;
+    }
+
+    .item-name {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .item-vendor {
+        color: var(--accent-color);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .item-meta {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .quantity-badge {
+        padding: 0.5rem 1rem;
+        background-color: #f8f9fa;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        color: var(--primary-color);
+    }
+
+    .item-price {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--accent-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--accent-color);
+        margin-bottom: 2rem;
+    }
+
+    .back-button {
+        margin-top: 3rem;
+        text-align: center;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 2rem;
+        background-color: transparent;
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+        border-radius: 4px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .order-details-container {
+            margin: 1rem auto;
+        }
+
+        .order-header-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .order-summary {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .order-item-content {
+            grid-template-columns: 1fr;
+        }
+
+        .item-image-container {
+            padding-top: 75%;
+        }
+
+        .item-details {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-details-container">
+    <div class="page-header">
+        <h1>Order Details</h1>
+        <p>View your sustainable purchase information</p>
+    </div>
+
+    <div class="order-header">
+        <div class="order-header-top">
+            <div>
+                <div class="order-id">Order #{{ order.OrderID }}</div>
+                <div class="order-date">{{ order.OrderDate.strftime('%B %d, %Y') }}</div>
+            </div>
+            <span class="order-status status-{{ order.DeliveryStatus.lower() }}">
+                {{ order.DeliveryStatus }}
+            </span>
+        </div>
+
+        <div class="order-summary">
+            <div class="summary-item">
+                <span class="summary-label">Total Cost</span>
+                <span class="summary-value">${{ "%.2f"|format(order.TotalCost) }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Carbon Impact</span>
+                <span class="carbon-footprint">
+                    <i class="fas fa-leaf"></i>
+                    {{ "%.2f"|format(order.TotalFootprint) }} kg CO2
+                </span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Payment</span>
+                <span class="summary-value">{{ order.PaymentMethod }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-items-section">
+        <h2 class="section-title">Items in Your Order</h2>
+
+        {% if order_items %}
+        <div class="order-items">
+            {% for item in order_items %}
+            <div class="order-item">
+                <div class="order-item-content">
+                    <div class="item-image-container">
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}" class="item-image">
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">{{ item.name }}</h3>
+                        <p class="item-vendor">
+                            Sold by {{ item.vendor_name }}
+                        </p>
+                        <span class="carbon-footprint">
+                            <i class="fas fa-leaf"></i>
+                            {{ item.carbon_footprint }} kg CO2
+                        </span>
+                        <div class="item-meta">
+                            <span class="quantity-badge">
+                                Quantity: {{ item.quantity }}
+                            </span>
+                            <span class="item-price">${{ "%.2f"|format(item.subtotal) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>No items found</h3>
+            <p>We couldn't find any items for this order</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="back-button">
+        <a href="{{ url_for('order_history') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Order History
+        </a>
+    </div>
+</div>
+{% endblock %} 

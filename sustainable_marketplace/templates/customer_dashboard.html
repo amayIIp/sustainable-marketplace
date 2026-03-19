@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard</title>
+</head>
+<body>
+    <h1>Welcome, {{ username }}</h1>
+    <h2>Available Products</h2>
+    <form method="GET" action="/customer_dashboard">
+        <input type="text" name="search" placeholder="Search by name or category">
+        <button type="submit">Search</button>
+    </form>
+    <table border="1">
+        <tr>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Carbon Footprint</th>
+            <th>Actions</th>
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.ProductName }}</td>
+            <td>{{ product.Category }}</td>
+            <td>{{ product.Price }}</td>
+            <td>{{ product.TotalCarbonFootprint }}</td>
+            <td>
+                <form method="POST" action="/add_to_cart">
+                    <input type="hidden" name="product_id" value="{{ product.ProductID }}">
+                    <button type="submit">Add to Cart</button>
+                </form>
+            </td>
+            <td>
+                <a href="/product_details/{{ product.ProductID }}" class="btn btn-info btn-sm">View Details</a>
+            </td>
+            <td>
+                <a href="/compare_product/{{ product.ProductID }}" class="btn btn-info btn-sm">Compare</a>
+            </td>
+            
+            
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/order_history">View Order History</a>
+    <a href="/logout">Logout</a>
+</body>
+</html>

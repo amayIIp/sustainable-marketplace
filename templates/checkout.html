@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <div class="checkout-header">
+        <h2>Checkout</h2>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="checkout-form">
+                <h3>Order Items</h3>
+                <div class="checkout-items">
+                    {% for item in cart_items %}
+                    <div class="checkout-item">
+                        <img src="{{ item.image_url|default('static/images/default-product.jpg') }}" alt="{{ item.product_name }}" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">{{ item.product_name }}</div>
+                            <div class="item-vendor">Sold by {{ item.vendor_name }}</div>
+                            <div class="carbon-info">
+                                <i class="fas fa-leaf"></i>
+                                Carbon Footprint: {{ "%.2f"|format(item.carbon_footprint) }} kg CO2
+                            </div>
+                        </div>
+                        <div class="item-quantity">
+                            Qty: {{ item.quantity }}
+                        </div>
+                        <div class="item-price">
+                            ${{ "%.2f"|format(item.price * item.quantity) }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <h3>Payment Method</h3>
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <div class="payment-methods">
+                        <div class="payment-method" onclick="selectPayment('credit_card')">
+                            <i class="fas fa-credit-card"></i>
+                            <div>Credit Card</div>
+                            <input type="radio" name="payment_method" value="credit_card" required style="display: none;">
+                        </div>
+                        <div class="payment-method" onclick="selectPayment('paypal')">
+                            <i class="fab fa-paypal"></i>
+                            <div>PayPal</div>
+                            <input type="radio" name="payment_method" value="paypal" required style="display: none;">
+                        </div>
+                        <div class="payment-method" onclick="selectPayment('bank_transfer')">
+                            <i class="fas fa-university"></i>
+                            <div>Bank Transfer</div>
+                            <input type="radio" name="payment_method" value="bank_transfer" required style="display: none;">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-checkout">Complete Order</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="order-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-item">
+                    <span>Subtotal</span>
+                    <span>${{ "%.2f"|format(subtotal) }}</span>
+                </div>
+                <div class="summary-item">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                </div>
+                <div class="summary-item">
+                    <span>Total Carbon Footprint</span>
+                    <span>{{ "%.2f"|format(total_carbon) }} kg CO2</span>
+                </div>
+                <div class="summary-item total">
+                    <span>Total</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectPayment(method) {
+    document.querySelectorAll('.payment-method').forEach(el => {
+        el.classList.remove('selected');
+    });
+    const selectedMethod = document.querySelector(`.payment-method:has(input[value="${method}"])`);
+    selectedMethod.classList.add('selected');
+    selectedMethod.querySelector('input').checked = true;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const firstPaymentMethod = document.querySelector('.payment-method input');
+    if (firstPaymentMethod) {
+        selectPayment(firstPaymentMethod.value);
+    }
+});
+</script>
+{% endblock %} 

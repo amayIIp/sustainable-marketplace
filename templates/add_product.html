@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Product{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/add_product.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="add-product-container animate__fadeIn">
+    <div class="add-product-header">
+        <h1>Add New Product</h1>
+        <p>Fill in the details below to add a new product to your inventory</p>
+    </div>
+
+    <form class="add-product-form" method="POST" action="{{ url_for('add_product') }}">
+        <div class="form-group">
+            <label for="product_name">Product Name</label>
+            <input type="text" id="product_name" name="product_name" required 
+                   placeholder="Enter product name">
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select a category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Home & Kitchen">Home & Kitchen</option>
+                <option value="Beauty">Beauty</option>
+                <option value="Sports">Sports</option>
+                <option value="Books">Books</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Price ($)</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" required 
+                       placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" min="1" required 
+                       placeholder="Enter quantity">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="production_emissions">Production Emissions (kg CO2)</label>
+                <input type="number" id="production_emissions" name="production_emissions" 
+                       step="0.01" min="0" required placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+                <label for="shipping_emissions">Shipping Emissions (kg CO2)</label>
+                <input type="number" id="shipping_emissions" name="shipping_emissions" 
+                       step="0.01" min="0" required placeholder="0.00">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Product</button>
+            <a href="{{ url_for('vendor_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History</title>
+</head>
+<body>
+    <h1>Order History</h1>
+    <table border="1">
+        <tr>
+            <th>Order ID</th>
+            <th>Total Cost</th>
+            <th>Total Carbon Footprint</th>
+            <th>Order Date</th>
+            <th>Payment Method</th>
+            <th>Delivery Status</th>
+        </tr>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.OrderID }}</td>
+            <td>{{ order.TotalCost }}</td>
+            <td>{{ order.TotalFootprint }}</td>
+            <td>{{ order.OrderDate }}</td>
+            <td>{{ order.PaymentMethod }}</td>
+            <td>{{ order.DeliveryStatus }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/customer_dashboard">Back to Dashboard</a>
+</body>
+</html>

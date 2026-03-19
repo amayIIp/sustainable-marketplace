@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Orders</title>
+</head>
+<body>
+    <h1>Orders for Your Products</h1>
+    <table border="1">
+        <tr>
+            <th>Order ID</th>
+            <th>Order Date</th>
+            <th>Product Name</th>
+            <th>Quantity</th>
+            <th>Total Cost</th>
+            <th>Delivery Status</th>
+        </tr>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.OrderID }}</td>
+            <td>{{ order.OrderDate }}</td>
+            <td>{{ order.ProductName }}</td>
+            <td>{{ order.Quantity }}</td>
+            <td>{{ order.TotalCost }}</td>
+            <td>{{ order.DeliveryStatus }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/vendor_dashboard">Back to Dashboard</a>
+</body>
+</html>

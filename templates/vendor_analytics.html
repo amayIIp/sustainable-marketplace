@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Analytics{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vendor_dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Analytics Dashboard</h1>
+        <p>Monitor your business performance and environmental impact</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Revenue</h3>
+            <div class="stat-value">${{ "%.2f"|format(analytics|sum(attribute='TotalSales') * 100) }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-arrow-up"></i>
+                <span>20% increase</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Carbon Reduction</h3>
+            <div class="stat-value">{{ "%.1f"|format(analytics|sum(attribute='TotalManufacturingEmissions')) }} kg</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-leaf"></i>
+                <span>10% improvement</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <div class="stat-value">{{ analytics|length }}</div>
+            <div class="stat-trend trend-up">
+                <i class="fas fa-box"></i>
+                <span>5 new items</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Shipping Impact</h3>
+            <div class="stat-value">{{ "%.1f"|format(analytics|sum(attribute='TotalShippingEmissions')) }} kg</div>
+            <div class="stat-trend trend-down">
+                <i class="fas fa-truck"></i>
+                <span>Need optimization</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-header">
+            <div class="chart-title">Sales vs Carbon Impact</div>
+            <div class="chart-filters">
+                <button class="chart-filter active">Monthly</button>
+                <button class="chart-filter">Quarterly</button>
+                <button class="chart-filter">Yearly</button>
+            </div>
+        </div>
+        <canvas id="salesChart" height="200"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-header">
+            <div class="chart-title">Carbon Footprint Distribution</div>
+        </div>
+        <canvas id="carbonChart" height="200"></canvas>
+    </div>
+
+    <div class="products-section">
+        <div class="section-header">
+            <h2>Product Performance</h2>
+            <div class="search-box">
+                <input type="text" placeholder="Search products..." id="productSearch">
+            </div>
+        </div>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Total Sales</th>
+                    <th>Manufacturing Emissions</th>
+                    <th>Shipping Emissions</th>
+                    <th>Efficiency Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in analytics %}
+                <tr>
+                    <td>{{ item.ProductName }}</td>
+                    <td>${{ "%.2f"|format(item.TotalSales * 100) }}</td>
+                    <td>{{ "%.1f"|format(item.TotalManufacturingEmissions) }} kg CO2</td>
+                    <td>{{ "%.1f"|format(item.TotalShippingEmissions) }} kg CO2</td>
+                    <td>
+                        <span class="status-badge {% if (item.TotalManufacturingEmissions + item.TotalShippingEmissions) / item.TotalSales < 10 %}status-active{% elif (item.TotalManufacturingEmissions + item.TotalShippingEmissions) / item.TotalSales < 20 %}status-warning{% else %}status-inactive{% endif %}">
+                            {{ "High" if (item.TotalManufacturingEmissions + item.TotalShippingEmissions) / item.TotalSales < 10 else "Medium" if (item.TotalManufacturingEmissions + item.TotalShippingEmissions) / item.TotalSales < 20 else "Low" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Initialize sales vs carbon impact chart
+const salesCtx = document.getElementById('salesChart').getContext('2d');
+new Chart(salesCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+            label: 'Sales',
+            data: [3000, 3500, 4200, 4800, 5100, 5600],
+            borderColor: 'rgba(139, 92, 246, 1)',
+            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+            tension: 0.4,
+            fill: true
+        }, {
+            label: 'Carbon Impact',
+            data: [450, 420, 400, 380, 360, 340],
+            borderColor: 'rgba(34, 197, 94, 1)',
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                    color: '#A5A5A5'
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(255, 255, 255, 0.1)'
+                },
+                ticks: {
+                    color: '#A5A5A5'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    color: '#A5A5A5'
+                }
+            }
+        }
+    }
+});
+
+// Initialize carbon distribution chart
+const carbonCtx = document.getElementById('carbonChart').getContext('2d');
+new Chart(carbonCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Manufacturing', 'Shipping', 'Packaging', 'Other'],
+        datasets: [{
+            data: [45, 25, 20, 10],
+            backgroundColor: [
+                'rgba(139, 92, 246, 0.8)',
+                'rgba(34, 197, 94, 0.8)',
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(245, 158, 11, 0.8)'
+            ],
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: {
+                    color: '#A5A5A5'
+                }
+            }
+        }
+    }
+});
+
+// Search functionality
+document.getElementById('productSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.products-table tbody tr');
+    
+    rows.forEach(row => {
+        const productName = row.querySelector('td').textContent.toLowerCase();
+        row.style.display = productName.includes(searchTerm) ? '' : 'none';
+    });
+});
+
+// Chart filter functionality
+document.querySelectorAll('.chart-filter').forEach(filter => {
+    filter.addEventListener('click', function() {
+        document.querySelectorAll('.chart-filter').forEach(f => f.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+</script>
+{% endblock %}
